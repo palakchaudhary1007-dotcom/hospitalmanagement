@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediCare – Hospital Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+/* MediCare design tokens */
+:root{
+  --navy:#173B5E; --blue:#1677AE; --blue-2:#229CC5; --cyan:#42C5D9;
+  --bg:#F4F8FC; --surface:#FFFFFF; --hero-bg:#F1F8FC; --sidebar:#FFFFFF;
+  --text:#203449; --muted:#718096; --border:#E2EAF1; --heading:#173B5E;
+  --primary:#1677AE; --primary-hover:#173B5E; --on-primary:#FFFFFF;
+  --success:#16A36A; --warning:#E99A2D; --danger:#D94B50; --info:#3586D5;
+  --radius:12px; --radius-sm:8px; --radius-lg:14px;
+  --shadow:0 2px 10px rgba(23,59,94,.07); --shadow-lg:0 10px 30px rgba(23,59,94,.12);
+  --t:200ms ease; --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --nav-h:72px;
+}
+[data-theme="dark"]{
+  --bg:#111827; --surface:#1F2D40; --hero-bg:#152033; --sidebar:#172437;
+  --text:#F1F5F9; --muted:#A8B6C7; --border:#344256; --heading:#F1F5F9;
+  --primary:#3998D2; --primary-hover:#42C5D9; --on-primary:#0B1625;
+  --shadow:0 2px 10px rgba(0,0,0,.35); --shadow-lg:0 10px 30px rgba(0,0,0,.45);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 8px)}
+body{margin:0;font-family:var(--font);font-size:16px;line-height:1.6;color:var(--text);background:var(--bg);transition:background var(--t),color var(--t);overflow-x:hidden}
+h1,h2,h3,h4{color:var(--heading);margin:0 0 .5em;line-height:1.2;font-weight:700}
+p{margin:0 0 1em}
+a{color:var(--primary);text-decoration:none}
+img,svg{max-width:100%;display:block}
+ul{margin:0;padding:0;list-style:none}
+.container{width:100%;max-width:1200px;margin:0 auto;padding:0 20px}
+.section{padding:80px 0}
+.section-head{text-align:center;max-width:640px;margin:0 auto 48px}
+.section-head h2{font-size:clamp(1.6rem,3vw,2.2rem)}
+.eyebrow{display:inline-block;font-size:.8rem;font-weight:600;letter-spacing:.08em;color:var(--primary);text-transform:uppercase;margin-bottom:12px}
+.muted{color:var(--muted)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--navy);color:#fff;padding:8px 14px;border-radius:var(--radius-sm);z-index:2000}
+.skip-link:focus{left:8px}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:var(--radius-sm);border:2px solid transparent;font:600 .95rem var(--font);cursor:pointer;transition:background var(--t),color var(--t),border-color var(--t),transform var(--t)}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-primary:hover{background:var(--primary-hover);color:var(--on-primary)}
+.btn-outline{background:transparent;color:var(--primary);border-color:var(--primary)}
+.btn-outline:hover{background:var(--primary);color:var(--on-primary)}
+.btn-sm{height:42px;padding:0 16px}
+.btn-block{width:100%}
+.btn-icon{width:42px;padding:0;background:transparent;color:var(--text);border-color:var(--border);font-size:1.1rem}
+.btn-icon:hover{border-color:var(--primary);color:var(--primary)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:28px;transition:box-shadow var(--t),transform var(--t)}
+.card.hoverable:hover{box-shadow:var(--shadow-lg);transform:translateY(-3px)}
+.icon-box{width:52px;height:52px;border-radius:var(--radius);display:grid;place-items:center;font-size:1.5rem;background:rgba(22,119,174,.1);color:var(--primary);margin-bottom:16px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:600;background:rgba(22,163,106,.12);color:var(--success)}
+.field{margin-bottom:18px}
+.field label{display:block;font-weight:500;font-size:.9rem;margin-bottom:6px}
+.input{width:100%;height:46px;padding:0 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:400 .95rem var(--font);transition:border-color var(--t),box-shadow var(--t)}
+textarea.input{height:auto;padding:12px 14px;resize:vertical;min-height:120px}
+.input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(66,197,217,.3)}
+.input.invalid{border-color:var(--danger)}
+.error-msg{color:var(--danger);font-size:.82rem;margin-top:4px;min-height:1em}
+.alert{padding:12px 16px;border-radius:var(--radius-sm);font-size:.92rem;margin-bottom:16px;display:flex;gap:10px}
+.alert-success{background:rgba(22,163,106,.12);color:var(--success);border:1px solid var(--success)}
+.alert-info{background:rgba(53,134,213,.1);color:var(--info);border:1px solid var(--info)}
+
+.navbar{position:sticky;top:0;z-index:1000;height:var(--nav-h);background:var(--surface);border-bottom:1px solid var(--border);box-shadow:var(--shadow)}
+.navbar .container{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.35rem;color:var(--heading)}
+.logo-mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;display:grid;place-items:center;font-size:1.3rem}
+.logo span span{color:var(--primary)}
+.nav-links{display:flex;gap:6px}
+.nav-links a{padding:8px 14px;border-radius:var(--radius-sm);color:var(--text);font-weight:500;transition:color var(--t),background var(--t)}
+.nav-links a:hover,.nav-links a.active{color:var(--primary);background:rgba(22,119,174,.08)}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.nav-toggle{display:none}
+.hero{background:var(--hero-bg);padding:72px 0}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(2.2rem,5vw,3.4rem);font-weight:800;margin-bottom:18px}
+.hero h1 em{font-style:normal;color:var(--primary)}
+.hero p.lead{font-size:1.1rem;color:var(--muted);max-width:520px}
+.hero-btns{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 36px}
+.stats{display:flex;flex-wrap:wrap;gap:32px}
+.stat strong{display:block;font-size:2rem;font-weight:800;color:var(--heading);line-height:1.1}
+.stat span{color:var(--muted);font-size:.9rem}
+.hero-art{background:linear-gradient(160deg,var(--blue-2),var(--navy));border-radius:24px;padding:24px;box-shadow:var(--shadow-lg)}
+.grid{display:grid;gap:24px}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-auto{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card h3{font-size:1.1rem}
+.card p{color:var(--muted);font-size:.93rem}
+.dept-card .link{font-weight:600;font-size:.9rem;display:inline-flex;gap:6px;align-items:center}
+.alt{background:var(--surface)}
+.filter-bar{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;margin:-24px 0 28px}
+.doc-card{text-align:center}
+.avatar{width:84px;height:84px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font-size:1.6rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--blue),var(--cyan))}
+.doc-card dl{margin:14px 0;text-align:left;font-size:.88rem}
+.doc-card dl div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--border)}
+.doc-card dt{color:var(--muted)}.doc-card dd{margin:0;font-weight:500;text-align:right}
+.contact-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:32px}
+.info-list li{display:flex;gap:14px;margin-bottom:18px}
+.info-list i{color:var(--primary);font-size:1.3rem}
+.map-box{margin-top:20px;height:170px;border-radius:var(--radius);border:1px dashed var(--border);display:grid;place-items:center;text-align:center;color:var(--muted);background:var(--bg)}
+.map-box i{font-size:2.2rem;color:var(--danger)}
+.footer{background:var(--navy);color:#CFE0EE;padding:56px 0 24px}
+.footer h4{color:#fff;font-size:1rem}
+.footer a{color:#CFE0EE}.footer a:hover{color:var(--cyan)}
+.footer .logo{color:#fff}.footer .logo span span{color:var(--cyan)}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:32px}
+.footer li{margin-bottom:8px;font-size:.92rem}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.15);margin-top:36px;padding-top:20px;font-size:.84rem;text-align:center}
+.stub{min-height:100vh;display:grid;place-items:center;padding:20px}
+.stub .card{max-width:460px;text-align:center}
+
+@media (max-width:1024px){
+  .grid-3{grid-template-columns:repeat(2,1fr)}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  .nav-toggle{display:inline-flex}
+  .nav-links{position:absolute;top:var(--nav-h);left:0;right:0;flex-direction:column;background:var(--surface);border-bottom:1px solid var(--border);padding:12px 20px;display:none;box-shadow:var(--shadow)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:12px}
+  .hero-grid,.contact-grid{grid-template-columns:1fr}
+  .hero{padding:48px 0}
+  .section{padding:56px 0}
+}
+@media (max-width:600px){
+  .grid-3,.footer-grid{grid-template-columns:1fr}
+  .nav-actions .btn-outline,.nav-actions .btn-primary{padding:0 14px;height:42px;font-size:.85rem}
+  .stats{gap:20px}
+  .hero-btns .btn{flex:1 1 100%}
+}
+@media (max-width:380px){.nav-actions .btn-outline{display:none}}
+
+.auth{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.auth-side{background:linear-gradient(160deg,var(--navy),var(--blue) 70%,var(--blue-2));color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-side::after{content:"";position:absolute;right:-90px;bottom:-90px;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.07)}
+.auth-side .logo{color:#fff}.auth-side .logo span span{color:var(--cyan)}
+.auth-side h2{color:#fff;font-size:2rem;margin-bottom:12px}
+.auth-side p{color:#D6E8F4;max-width:420px}
+.auth-side svg{width:100%;max-width:340px;margin:24px 0}
+.auth-main{display:flex;align-items:center;justify-content:center;padding:40px 20px;background:var(--surface)}
+.auth-box{width:100%;max-width:460px}
+.auth-box h1{font-size:1.8rem;margin-bottom:6px}
+.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.pw-wrap{position:relative}.pw-wrap .input{padding-right:48px}
+.pw-btn{position:absolute;right:4px;top:3px;width:40px;height:40px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:1.1rem;border-radius:var(--radius-sm)}
+.pw-btn:hover{color:var(--primary)}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;font-size:.9rem}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer}.check input{width:18px;height:18px;accent-color:var(--primary)}
+.auth-foot{text-align:center;margin-top:20px;font-size:.92rem;color:var(--muted)}
+.hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+.demo-box{margin-top:24px;border:1px dashed var(--border);border-radius:var(--radius);padding:16px;font-size:.85rem;background:var(--bg)}
+.demo-box h2{font-size:.9rem;margin-bottom:4px}
+.demo-box button{margin:8px 8px 0 0;height:36px;padding:0 12px;font-size:.82rem}
+.btn[disabled]{opacity:.7;cursor:progress}
+select.input{appearance:auto}
+@media (max-width:900px){
+  .auth{grid-template-columns:1fr}
+  .auth-side{padding:24px 20px}.auth-side svg,.auth-side p,.auth-side h2{display:none}
+  .auth-side::after{display:none}
+}
+@media (max-width:560px){.auth-grid{grid-template-columns:1fr}}
+
+.guarded{visibility:hidden}
+.app{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:260px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:1200;transition:width var(--t),transform var(--t)}
+.sidebar .logo{height:68px;padding:0 20px;border-bottom:1px solid var(--border);flex:none}
+.side-nav{flex:1;overflow-y:auto;padding:14px 12px}
+.side-nav a,.side-nav button{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 14px;margin-bottom:4px;border:0;background:transparent;border-radius:var(--radius-sm);color:var(--text);font:500 .93rem var(--font);cursor:pointer;white-space:nowrap;transition:background var(--t),color var(--t)}
+.side-nav i{font-size:1.15rem;flex:none}
+.side-nav a:hover,.side-nav button:hover{background:rgba(22,119,174,.08);color:var(--primary)}
+.side-nav a[aria-current="page"]{background:var(--primary);color:var(--on-primary)}
+.side-nav .sep{border-top:1px solid var(--border);margin:10px 0}
+.app-body{margin-left:260px;min-width:0;min-height:100vh;display:flex;flex-direction:column;transition:margin var(--t)}
+.sidebar-collapsed .sidebar{width:76px}.sidebar-collapsed .app-body{margin-left:76px}
+.sidebar-collapsed .side-nav span,.sidebar-collapsed .logo>span:last-child{display:none}
+.topbar{position:sticky;top:0;z-index:1000;height:68px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 24px}
+.top-search{position:relative;flex:1;max-width:380px}
+.top-search i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.top-search .input{padding-left:40px}
+.spacer{flex:1}
+.profile{position:relative}
+.profile-btn{display:flex;align-items:center;gap:10px;border:1px solid var(--border);background:transparent;border-radius:999px;padding:4px 14px 4px 4px;cursor:pointer;color:var(--text);font:inherit}
+.profile-btn .avatar{width:38px;height:38px;margin:0;font-size:.9rem}
+.profile-info{text-align:left;line-height:1.2}.profile-info strong{display:block;font-size:.88rem}.profile-info small{color:var(--muted);font-size:.75rem}
+.menu{position:absolute;right:0;top:calc(100% + 8px);min-width:200px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:6px}
+.menu a,.menu button{display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;border:0;background:transparent;border-radius:var(--radius-sm);color:var(--text);font:500 .9rem var(--font);cursor:pointer}
+.menu a:hover,.menu button:hover{background:rgba(22,119,174,.08);color:var(--primary)}
+.content{flex:1;padding:28px 24px}
+.page-head{margin-bottom:24px}.page-head h1{font-size:1.6rem;margin-bottom:4px}
+.crumbs{font-size:.85rem;color:var(--muted)}.crumbs a{color:var(--muted)}.crumbs a:hover{color:var(--primary)}
+.welcome{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;border-radius:var(--radius-lg);padding:28px;margin-bottom:24px}
+.welcome h2{color:#fff;font-size:1.5rem;margin-bottom:4px}.welcome p{margin:0;color:#D6E8F4}
+.welcome .date{margin-top:10px;font-size:.85rem;opacity:.9}
+.app-footer{padding:16px 24px;border-top:1px solid var(--border);font-size:.82rem;color:var(--muted);text-align:center}
+.scrim{display:none}
+@media (max-width:992px){
+  .sidebar{transform:translateX(-100%);width:260px!important;box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:none}
+  .app-body,.sidebar-collapsed .app-body{margin-left:0}
+  .sidebar-collapsed .side-nav span,.sidebar-collapsed .logo>span:last-child{display:inline}
+  .scrim.show{display:block;position:fixed;inset:0;background:rgba(10,20,35,.5);z-index:1100}
+  .topbar,.content{padding-left:14px;padding-right:14px}
+  .profile-info{display:none}.profile-btn{padding:4px}
+  .top-search{max-width:none}
+}
+@media (max-width:480px){.top-search{display:none}.spacer{display:block}}
+
+</style></head>
+<body><div id="root"></div>
+<script type="application/json" id="tpl">{"home": "<a class=\"skip-link\" href=\"#main\">Skip to content<\/a>\n<header class=\"navbar\">\n  <div class=\"container\">\n    <a href=\"#home\" class=\"logo\" aria-label=\"MediCare home\"><span class=\"logo-mark\"><i class=\"bi bi-plus-lg\" aria-hidden=\"true\"><\/i><\/span><span>Medi<span>Care<\/span><\/span><\/a>\n    <nav aria-label=\"Main navigation\">\n      <ul class=\"nav-links\" id=\"navLinks\">\n        <li><a href=\"#home\">Home<\/a><\/li><li><a href=\"#about\">About Us<\/a><\/li><li><a href=\"#departments\">Departments<\/a><\/li>\n        <li><a href=\"#doctors\">Doctors<\/a><\/li><li><a href=\"#services\">Services<\/a><\/li><li><a href=\"#contact\">Contact<\/a><\/li>\n      <\/ul>\n    <\/nav>\n    <div class=\"nav-actions\">\n      <button class=\"btn btn-icon\" id=\"themeToggle\" type=\"button\" aria-label=\"Switch to dark mode\"><i class=\"bi bi-moon-stars\" aria-hidden=\"true\"><\/i><\/button>\n      <a class=\"btn btn-outline btn-sm\" href=\"#/login\">Login<\/a>\n      <a class=\"btn btn-primary btn-sm\" href=\"#/register\">Register<\/a>\n      <button class=\"btn btn-icon nav-toggle\" id=\"navToggle\" type=\"button\" aria-expanded=\"false\" aria-controls=\"navLinks\" aria-label=\"Toggle navigation menu\"><i class=\"bi bi-list\" aria-hidden=\"true\"><\/i><\/button>\n    <\/div>\n  <\/div>\n<\/header>\n\n<main id=\"main\">\n<section class=\"hero\" id=\"home\">\n  <div class=\"container hero-grid\">\n    <div>\n      <span class=\"eyebrow\">Your Health, Our Priority<\/span>\n      <h1>Quality Healthcare For A <em>Better Life.<\/em><\/h1>\n      <p class=\"lead\">Experience modern healthcare management with experienced doctors, convenient appointments, and patient-focused medical services.<\/p>\n      <div class=\"hero-btns\">\n        <a class=\"btn btn-primary\" href=\"#/login\"><i class=\"bi bi-calendar-check\" aria-hidden=\"true\"><\/i> Book Appointment<\/a>\n        <a class=\"btn btn-outline\" href=\"#services\">Explore Services<\/a>\n      <\/div>\n      <div class=\"stats\">\n        <div class=\"stat\"><strong>25+<\/strong><span>Expert Doctors<\/span><\/div>\n        <div class=\"stat\"><strong>10+<\/strong><span>Medical Departments<\/span><\/div>\n        <div class=\"stat\"><strong>24/7<\/strong><span>Patient Support<\/span><\/div>\n      <\/div>\n    <\/div>\n    <div class=\"hero-art\">\n      <svg viewBox=\"0 0 480 400\" role=\"img\" aria-label=\"Illustration of a doctor with a stethoscope beside a medical cross\">\n        <rect width=\"480\" height=\"400\" rx=\"16\" fill=\"#fff\" opacity=\".08\"/>\n        <circle cx=\"240\" cy=\"150\" r=\"62\" fill=\"#F3D5B5\"/>\n        <path d=\"M168 150a72 72 0 0 1 144 0c-20-30-110-30-144 0z\" fill=\"#173B5E\"/>\n        <path d=\"M110 400c0-90 55-150 130-150s130 60 130 150z\" fill=\"#fff\"/>\n        <path d=\"M205 255l35 70 35-70\" fill=\"none\" stroke=\"#1677AE\" stroke-width=\"8\" stroke-linejoin=\"round\"/>\n        <circle cx=\"240\" cy=\"335\" r=\"14\" fill=\"none\" stroke=\"#1677AE\" stroke-width=\"8\"/>\n        <rect x=\"350\" y=\"50\" width=\"86\" height=\"86\" rx=\"20\" fill=\"#42C5D9\"/>\n        <path d=\"M393 70v46M370 93h46\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\"/>\n        <path d=\"M40 80h70l14-28 18 56 14-28h40\" fill=\"none\" stroke=\"#42C5D9\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      <\/svg>\n    <\/div>\n  <\/div>\n<\/section>\n\n<section class=\"section\" id=\"about\">\n  <div class=\"container\">\n    <div class=\"section-head\"><span class=\"eyebrow\">About Us<\/span><h2>Healthcare Made Simpler<\/h2>\n      <p class=\"muted\">At MediCare, we combine professional medical services with modern technology to make healthcare management more convenient.<\/p><\/div>\n    <div class=\"grid grid-3\">\n      <article class=\"card hoverable\"><div class=\"icon-box\"><i class=\"bi bi-heart-fill\" aria-hidden=\"true\"><\/i><\/div><h3>Patient First<\/h3><p>Every process is designed around comfort, clarity and respect for the patient.<\/p><\/article>\n      <article class=\"card hoverable\"><div class=\"icon-box\"><i class=\"bi bi-person-badge\" aria-hidden=\"true\"><\/i><\/div><h3>Experienced Doctors<\/h3><p>A team of qualified specialists across multiple medical departments.<\/p><\/article>\n      <article class=\"card hoverable\"><div class=\"icon-box\"><i class=\"bi bi-calendar2-check\" aria-hidden=\"true\"><\/i><\/div><h3>Convenient Appointments<\/h3><p>Book, track and manage appointments online in a few simple steps.<\/p><\/article>\n    <\/div>\n  <\/div>\n<\/section>\n\n<section class=\"section alt\" id=\"departments\">\n  <div class=\"container\">\n    <div class=\"section-head\"><span class=\"eyebrow\">Departments<\/span><h2>Explore Our Medical Departments<\/h2><\/div>\n    <div class=\"grid grid-3\" id=\"deptGrid\"><\/div>\n  <\/div>\n<\/section>\n\n<section class=\"section\" id=\"doctors\">\n  <div class=\"container\">\n    <div class=\"section-head\"><span class=\"eyebrow\">Doctors<\/span><h2>Meet Our Experienced Doctors<\/h2>\n      <p class=\"muted\">Fictional demonstration profiles.<\/p><\/div>\n    <div class=\"filter-bar\" id=\"filterBar\" aria-live=\"polite\"><\/div>\n    <div class=\"grid grid-auto\" id=\"doctorGrid\"><\/div>\n  <\/div>\n<\/section>\n\n<section class=\"section alt\" id=\"services\">\n  <div class=\"container\">\n    <div class=\"section-head\"><span class=\"eyebrow\">Services<\/span><h2>Everything In One Place<\/h2><\/div>\n    <div class=\"grid grid-3\">\n      <article class=\"card\"><div class=\"icon-box\"><i class=\"bi bi-calendar-plus\" aria-hidden=\"true\"><\/i><\/div><h3>Online Appointment Booking<\/h3><p>Choose a department, doctor and time slot from any device.<\/p><\/article>\n      <article class=\"card\"><div class=\"icon-box\"><i class=\"bi bi-person-plus\" aria-hidden=\"true\"><\/i><\/div><h3>Patient Registration<\/h3><p>Create a patient account and receive a unique patient ID.<\/p><\/article>\n      <article class=\"card\"><div class=\"icon-box\"><i class=\"bi bi-chat-square-heart\" aria-hidden=\"true\"><\/i><\/div><h3>Doctor Consultation Management<\/h3><p>Doctors manage schedules, consultations and appointment status.<\/p><\/article>\n      <article class=\"card\"><div class=\"icon-box\"><i class=\"bi bi-folder2-open\" aria-hidden=\"true\"><\/i><\/div><h3>Medical Records<\/h3><p>Visit history and records available to the authorised patient.<\/p><\/article>\n      <article class=\"card\"><div class=\"icon-box\"><i class=\"bi bi-receipt\" aria-hidden=\"true\"><\/i><\/div><h3>Billing and Invoices<\/h3><p>Itemised invoices with automatic totals in Indian Rupees.<\/p><\/article>\n      <article class=\"card\"><div class=\"icon-box\"><i class=\"bi bi-capsule\" aria-hidden=\"true\"><\/i><\/div><h3>Pharmacy and Laboratory Information<\/h3><p>Prescription and laboratory details kept alongside each visit.<\/p><\/article>\n    <\/div>\n  <\/div>\n<\/section>\n\n<section class=\"section\" id=\"contact\">\n  <div class=\"container\">\n    <div class=\"section-head\"><span class=\"eyebrow\">Contact<\/span><h2>Get In Touch<\/h2><\/div>\n    <div class=\"contact-grid\">\n      <div class=\"card\">\n        <ul class=\"info-list\">\n          <li><i class=\"bi bi-geo-alt\" aria-hidden=\"true\"><\/i><div><strong>Address<\/strong><br>12 Example Avenue, Sample City, 000000 (fictional)<\/div><\/li>\n          <li><i class=\"bi bi-telephone\" aria-hidden=\"true\"><\/i><div><strong>Phone<\/strong><br>+91 00000 00000 (fictional)<\/div><\/li>\n          <li><i class=\"bi bi-envelope\" aria-hidden=\"true\"><\/i><div><strong>Email<\/strong><br>info@medicare.example (fictional)<\/div><\/li>\n          <li><i class=\"bi bi-clock\" aria-hidden=\"true\"><\/i><div><strong>Working Hours<\/strong><br>OPD: Mon – Sat, 8 AM – 8 PM<br>Emergency: 24/7<\/div><\/li>\n        <\/ul>\n        <div class=\"map-box\"><div><i class=\"bi bi-geo-alt-fill\" aria-hidden=\"true\"><\/i><p>Map placeholder – fictional location<\/p><\/div><\/div>\n      <\/div>\n      <form class=\"card\" id=\"contactForm\" novalidate>\n        <div class=\"alert alert-success\" id=\"contactOk\" role=\"status\" hidden><i class=\"bi bi-check-circle\" aria-hidden=\"true\"><\/i> Thank you! This is a demonstration form, so your message was not actually sent.<\/div>\n        <div class=\"field\"><label for=\"name\">Your name<\/label><input class=\"input\" id=\"name\" name=\"name\" type=\"text\" autocomplete=\"name\" required><div class=\"error-msg\" id=\"nameErr\"><\/div><\/div>\n        <div class=\"field\"><label for=\"email\">Email address<\/label><input class=\"input\" id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" required><div class=\"error-msg\" id=\"emailErr\"><\/div><\/div>\n        <div class=\"field\"><label for=\"message\">Message<\/label><textarea class=\"input\" id=\"message\" name=\"message\" required><\/textarea><div class=\"error-msg\" id=\"messageErr\"><\/div><\/div>\n        <button class=\"btn btn-primary btn-block\" type=\"submit\">Send Message<\/button>\n      <\/form>\n    <\/div>\n  <\/div>\n<\/section>\n<\/main>\n\n<footer class=\"footer\">\n  <div class=\"container\">\n    <div class=\"footer-grid\">\n      <div><a href=\"#home\" class=\"logo\"><span class=\"logo-mark\"><i class=\"bi bi-plus-lg\" aria-hidden=\"true\"><\/i><\/span><span>Medi<span>Care<\/span><\/span><\/a><p style=\"margin-top:12px\">Your Health, Our Priority.<\/p><\/div>\n      <div><h4>Quick Links<\/h4><ul><li><a href=\"#about\">About Us<\/a><\/li><li><a href=\"#doctors\">Doctors<\/a><\/li><li><a href=\"#services\">Services<\/a><\/li><li><a href=\"#/login\">Login<\/a><\/li><li><a href=\"#/register\">Register<\/a><\/li><\/ul><\/div>\n      <div><h4>Departments<\/h4><ul><li><a href=\"#departments\">Cardiology<\/a><\/li><li><a href=\"#departments\">Neurology<\/a><\/li><li><a href=\"#departments\">Pediatrics<\/a><\/li><li><a href=\"#departments\">General Medicine<\/a><\/li><\/ul><\/div>\n      <div><h4>Contact<\/h4><ul><li>12 Example Avenue, Sample City<\/li><li>+91 00000 00000<\/li><li>info@medicare.example<\/li><\/ul><\/div>\n    <\/div>\n    <div class=\"footer-bottom\">© <span id=\"year\">2026<\/span> MediCare. Academic project for demonstration only – not a real hospital. All names, contacts and data are fictional.<\/div>\n  <\/div>\n<\/footer>", "login": "<div class=\"auth\">\n  <aside class=\"auth-side\">\n    <a href=\"#/\" class=\"logo\" aria-label=\"MediCare home\"><span class=\"logo-mark\"><i class=\"bi bi-plus-lg\" aria-hidden=\"true\"><\/i><\/span><span>Medi<span>Care<\/span><\/span><\/a>\n    <div>\n      <svg viewBox=\"0 0 340 220\" role=\"img\" aria-label=\"Medical cross with a heartbeat line\"><rect x=\"115\" y=\"20\" width=\"110\" height=\"110\" rx=\"26\" fill=\"#fff\" opacity=\".15\"/><path d=\"M170 45v60M140 75h60\" stroke=\"#fff\" stroke-width=\"14\" stroke-linecap=\"round\"/><path d=\"M10 175h80l16-32 22 64 16-32h186\" fill=\"none\" stroke=\"#42C5D9\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>\n      <h2>Welcome to MediCare<\/h2><p>Sign in to manage appointments, records, prescriptions and billing in one secure-looking, modern workspace.<\/p>\n    <\/div>\n    <small>Your Health, Our Priority. · Academic demonstration project<\/small>\n  <\/aside>\n  <main class=\"auth-main\"><div class=\"auth-box\">\n    <h1>Welcome Back<\/h1><p class=\"muted\">Sign in to access your MediCare account.<\/p>\n    <div id=\"formAlert\" role=\"alert\" hidden><\/div>\n    <form id=\"loginForm\" novalidate>\n      <div class=\"field\"><label for=\"email\">Email address<\/label><input class=\"input\" id=\"email\" name=\"email\" type=\"email\" autocomplete=\"username\" required><div class=\"error-msg\" id=\"emailErr\"><\/div><\/div>\n      <div class=\"field\"><label for=\"password\">Password<\/label><div class=\"pw-wrap\"><input class=\"input\" id=\"password\" name=\"password\" type=\"password\" autocomplete=\"current-password\" required><button class=\"pw-btn\" type=\"button\" data-toggle-pw=\"password\" aria-label=\"Show password\" aria-pressed=\"false\"><i class=\"bi bi-eye\" aria-hidden=\"true\"><\/i><\/button><\/div><div class=\"error-msg\" id=\"passwordErr\"><\/div><\/div>\n      <div class=\"row-between\"><label class=\"check\"><input type=\"checkbox\" name=\"remember\"> Remember me<\/label><a href=\"#/forgot-password\">Forgot password?<\/a><\/div>\n      <button class=\"btn btn-primary btn-block\" id=\"submitBtn\" type=\"submit\">Login<\/button>\n    <\/form>\n    <p class=\"auth-foot\">New patient? <a href=\"#/register\">Create an account<\/a> · <a href=\"#/\">Back to home<\/a><\/p>\n    <section class=\"demo-box\" aria-label=\"Demonstration accounts\"><h2>Demonstration accounts<\/h2>\n      <p class=\"muted\" style=\"margin:0\">Fictional, publicly shown credentials for presenting this academic project. Do not reuse real passwords.<\/p>\n      <button class=\"btn btn-outline\" type=\"button\" data-demo-email=\"admin@medicare.demo\" data-demo-pw=\"Admin@123\">Use Admin<\/button>\n      <button class=\"btn btn-outline\" type=\"button\" data-demo-email=\"doctor@medicare.demo\" data-demo-pw=\"Doctor@123\">Use Doctor<\/button>\n      <button class=\"btn btn-outline\" type=\"button\" data-demo-email=\"patient@medicare.demo\" data-demo-pw=\"Patient@123\">Use Patient<\/button>\n    <\/section>\n  <\/div><\/main>\n<\/div>", "register": "<div class=\"auth\">\n  <aside class=\"auth-side\">\n    <a href=\"#/\" class=\"logo\" aria-label=\"MediCare home\"><span class=\"logo-mark\"><i class=\"bi bi-plus-lg\" aria-hidden=\"true\"><\/i><\/span><span>Medi<span>Care<\/span><\/span><\/a>\n    <div>\n      <svg viewBox=\"0 0 340 220\" role=\"img\" aria-label=\"Medical cross with a heartbeat line\"><rect x=\"115\" y=\"20\" width=\"110\" height=\"110\" rx=\"26\" fill=\"#fff\" opacity=\".15\"/><path d=\"M170 45v60M140 75h60\" stroke=\"#fff\" stroke-width=\"14\" stroke-linecap=\"round\"/><path d=\"M10 175h80l16-32 22 64 16-32h186\" fill=\"none\" stroke=\"#42C5D9\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>\n      <h2>Join MediCare<\/h2><p>Create a patient account to book appointments and view your records, prescriptions and bills.<\/p>\n    <\/div>\n    <small>Your Health, Our Priority. · Academic demonstration project<\/small>\n  <\/aside>\n  <main class=\"auth-main\"><div class=\"auth-box\">\n    <h1>Create Your Account<\/h1><p class=\"muted\">Patient self-registration. Doctor and admin accounts are created by an administrator.<\/p>\n    <div id=\"formAlert\" role=\"alert\" hidden><\/div>\n    <form id=\"registerForm\" novalidate>\n      <div class=\"field\"><label for=\"fullName\">Full name<\/label><input class=\"input\" id=\"fullName\" name=\"fullName\" autocomplete=\"name\" required><div class=\"error-msg\" id=\"fullNameErr\"><\/div><\/div>\n      <div class=\"auth-grid\">\n        <div class=\"field\"><label for=\"email\">Email<\/label><input class=\"input\" id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" required><div class=\"error-msg\" id=\"emailErr\"><\/div><\/div>\n        <div class=\"field\"><label for=\"phone\">Phone number<\/label><input class=\"input\" id=\"phone\" name=\"phone\" type=\"tel\" autocomplete=\"tel\" placeholder=\"9876543210\" required><div class=\"error-msg\" id=\"phoneErr\"><\/div><\/div>\n        <div class=\"field\"><label for=\"dateOfBirth\">Date of birth<\/label><input class=\"input\" id=\"dateOfBirth\" name=\"dateOfBirth\" type=\"date\" required><div class=\"error-msg\" id=\"dateOfBirthErr\"><\/div><\/div>\n        <div class=\"field\"><label for=\"gender\">Gender (optional)<\/label><select class=\"input\" id=\"gender\" name=\"gender\"><option value=\"\">Prefer not to say<\/option><option>Female<\/option><option>Male<\/option><option>Other<\/option><\/select><\/div>\n      <\/div>\n      <div class=\"field\"><label for=\"address\">Address<\/label><textarea class=\"input\" id=\"address\" name=\"address\" autocomplete=\"street-address\" style=\"min-height:80px\" required><\/textarea><div class=\"error-msg\" id=\"addressErr\"><\/div><\/div>\n      <div class=\"auth-grid\">\n        <div class=\"field\"><label for=\"password\">Password<\/label><div class=\"pw-wrap\"><input class=\"input\" id=\"password\" name=\"password\" type=\"password\" autocomplete=\"new-password\" required><button class=\"pw-btn\" type=\"button\" data-toggle-pw=\"password\" aria-label=\"Show password\" aria-pressed=\"false\"><i class=\"bi bi-eye\" aria-hidden=\"true\"><\/i><\/button><\/div><div class=\"error-msg\" id=\"passwordErr\"><\/div><\/div>\n        <div class=\"field\"><label for=\"confirmPassword\">Confirm password<\/label><div class=\"pw-wrap\"><input class=\"input\" id=\"confirmPassword\" name=\"confirmPassword\" type=\"password\" autocomplete=\"new-password\" required><button class=\"pw-btn\" type=\"button\" data-toggle-pw=\"confirmPassword\" aria-label=\"Show password\" aria-pressed=\"false\"><i class=\"bi bi-eye\" aria-hidden=\"true\"><\/i><\/button><\/div><div class=\"error-msg\" id=\"confirmPasswordErr\"><\/div><\/div>\n      <\/div>\n      <p class=\"hint\" style=\"margin:-6px 0 14px\">Password: 8+ characters with upper-case, lower-case and a number.<\/p>\n      <div class=\"field\"><label for=\"accountType\">Account type<\/label><input class=\"input\" id=\"accountType\" value=\"Patient\" readonly aria-readonly=\"true\"><\/div>\n      <button class=\"btn btn-primary btn-block\" id=\"submitBtn\" type=\"submit\">Create Account<\/button>\n    <\/form>\n    <p class=\"auth-foot\">Already registered? <a href=\"#/login\">Sign in<\/a><\/p>\n  <\/div><\/main>\n<\/div>", "forgot-password": "<div class=\"auth\">\n  <aside class=\"auth-side\">\n    <a href=\"#/\" class=\"logo\" aria-label=\"MediCare home\"><span class=\"logo-mark\"><i class=\"bi bi-plus-lg\" aria-hidden=\"true\"><\/i><\/span><span>Medi<span>Care<\/span><\/span><\/a>\n    <div>\n      <svg viewBox=\"0 0 340 220\" role=\"img\" aria-label=\"Medical cross with a heartbeat line\"><rect x=\"115\" y=\"20\" width=\"110\" height=\"110\" rx=\"26\" fill=\"#fff\" opacity=\".15\"/><path d=\"M170 45v60M140 75h60\" stroke=\"#fff\" stroke-width=\"14\" stroke-linecap=\"round\"/><path d=\"M10 175h80l16-32 22 64 16-32h186\" fill=\"none\" stroke=\"#42C5D9\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>\n      <h2>Account recovery<\/h2><p>This page demonstrates the recovery screen only.<\/p>\n    <\/div>\n    <small>Your Health, Our Priority. · Academic demonstration project<\/small>\n  <\/aside>\n  <main class=\"auth-main\"><div class=\"auth-box\">\n    <h1>Forgot Password?<\/h1><p class=\"muted\">Enter your account email.<\/p>\n    <div class=\"alert alert-info\"><i class=\"bi bi-info-circle\" aria-hidden=\"true\"><\/i><span>Demonstration only. This project has no backend or email service, so no reset email is sent. Real password recovery requires a secure server and email delivery.<\/span><\/div>\n    <div id=\"formAlert\" role=\"status\" hidden><\/div>\n    <form id=\"forgotForm\" novalidate>\n      <div class=\"field\"><label for=\"email\">Email address<\/label><input class=\"input\" id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" required><div class=\"error-msg\" id=\"emailErr\"><\/div><\/div>\n      <button class=\"btn btn-primary btn-block\" type=\"submit\">Request Reset (Demo)<\/button>\n    <\/form>\n    <p class=\"auth-foot\"><a href=\"#/login\">Back to login<\/a><\/p>\n  <\/div><\/main>\n<\/div>", "pages": {"doctor/profile": "<h3>Built in Stage 5<\/h3><p class=\"muted\">Your doctor profile.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 5.<\/p>", "doctor/patients": "<h3>Built in Stage 5<\/h3><p class=\"muted\">Your assigned patients.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 5.<\/p>", "doctor/dashboard": "<h3>Built in Stage 5<\/h3><p class=\"muted\">Today's schedule and statistics.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 5.<\/p>", "doctor/appointments": "<h3>Built in Stage 5<\/h3><p class=\"muted\">Your appointments.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 5.<\/p>", "doctor/prescriptions": "<h3>Built in Stage 5<\/h3><p class=\"muted\">Create and view prescriptions.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 5.<\/p>", "doctor/schedule": "<h3>Built in Stage 5<\/h3><p class=\"muted\">Weekly availability.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 5.<\/p>", "admin/beds": "<h3>Built in Stage 7<\/h3><p class=\"muted\">Bed management.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 7.<\/p>", "admin/departments": "<h3>Built in Stage 7<\/h3><p class=\"muted\">Department management.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 7.<\/p>", "admin/patients": "<h3>Built in Stage 4<\/h3><p class=\"muted\">Patient management.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 4.<\/p>", "admin/dashboard": "<h3>Built in Stage 4<\/h3><p class=\"muted\">Statistics, charts and recent activity.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 4.<\/p>", "admin/appointments": "<h3>Built in Stage 4<\/h3><p class=\"muted\">Appointment management.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 4.<\/p>", "admin/doctors": "<h3>Built in Stage 4<\/h3><p class=\"muted\">Doctor management.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 4.<\/p>", "admin/reports": "<h3>Built in Stage 7<\/h3><p class=\"muted\">Reports and analytics.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 7.<\/p>", "admin/billing": "<h3>Built in Stage 7<\/h3><p class=\"muted\">Billing and payments.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 7.<\/p>", "admin/settings": "<h3>Built in Stage 8<\/h3><p class=\"muted\">Settings and demo-data reset.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 8.<\/p>", "patient/profile": "<h3>Built in Stage 6<\/h3><p class=\"muted\">Your profile.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 6.<\/p>", "patient/medical-records": "<h3>Built in Stage 6<\/h3><p class=\"muted\">Your visit records.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 6.<\/p>", "patient/dashboard": "<h3>Built in Stage 6<\/h3><p class=\"muted\">Your overview.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 6.<\/p>", "patient/appointments": "<h3>Built in Stage 6<\/h3><p class=\"muted\">Appointment history.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 6.<\/p>", "patient/prescriptions": "<h3>Built in Stage 6<\/h3><p class=\"muted\">Your prescriptions.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 6.<\/p>", "patient/book-appointment": "<h3>Built in Stage 6<\/h3><p class=\"muted\">Step-by-step booking.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 6.<\/p>", "patient/bills": "<h3>Built in Stage 6<\/h3><p class=\"muted\">Invoices and payments.<\/p><p class=\"muted\" style=\"margin:0\">Sign-in, role guard and navigation are working; this module's features are added in Stage 6.<\/p>"}}</script>
+<script>
+try{sessionStorage.setItem('_t','1');sessionStorage.removeItem('_t')}catch(e){const m={};Object.defineProperty(window,'sessionStorage',{value:{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}})}
+
+/* Non-sensitive preferences only (theme, sidebar, demo session state). Never store medical data or passwords here. */
+window.MediStore = {
+  get(key, fallback = null) {
+    try { const v = localStorage.getItem('medicare:' + key); return v === null ? fallback : JSON.parse(v); }
+    catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem('medicare:' + key, JSON.stringify(value)); return true; }
+    catch { return false; }
+  },
+  remove(key) { try { localStorage.removeItem('medicare:' + key); } catch {} }
+};
+
+/* Loaded in <head> so the saved theme applies before first paint. */
+(function () {
+  const apply = t => document.documentElement.setAttribute('data-theme', t);
+  apply(MediStore.get('theme', 'light'));
+  window.MediTheme = {
+    toggle() {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      apply(next); MediStore.set('theme', next); return next;
+    }
+  };
+})();
+
+window.MediUtils = {
+  escapeHtml: s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+  formatINR: n => '₹' + Number(n || 0).toLocaleString('en-IN'),
+  isEmail: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),
+  el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text; // textContent avoids unsafe HTML injection
+    return e;
+  }
+};
+
+/* Reusable form validation. Rules return true, or an error message string. */
+window.MediValidate = {
+  required: v => String(v ?? '').trim() !== '' || 'This field is required.',
+  name: v => /^[\p{L}][\p{L}\s.'-]{1,59}$/u.test(String(v).trim()) || 'Enter a valid name (letters and spaces, 2–60 characters).',
+  email: v => MediUtils.isEmail(String(v).trim()) || 'Enter a valid email address.',
+  phone: v => /^(\+91)?[6-9]\d{9}$/.test(String(v).replace(/[\s-]/g, '')) || 'Enter a valid 10-digit mobile number (optionally with +91).',
+  password: v => (v.length >= 8 && /[a-z]/.test(v) && /[A-Z]/.test(v) && /\d/.test(v)) || 'Use at least 8 characters with upper-case, lower-case and a number.',
+  dob: v => {
+    const d = new Date(v);
+    if (!v || isNaN(d)) return 'Enter a valid date of birth.';
+    if (d > new Date()) return 'Date of birth cannot be in the future.';
+    if (d.getFullYear() < 1900) return 'Enter a realistic date of birth.';
+    return true;
+  },
+  minLen: n => v => String(v).trim().length >= n || `Enter at least ${n} characters.`,
+  matches: other => (v, all) => v === all[other] || 'Passwords do not match.',
+
+  /* Validates form fields by name; shows messages in #<name>Err; returns {valid, values}. */
+  run(form, rules) {
+    const values = {};
+    [...form.elements].forEach(e => { if (e.name) values[e.name] = e.value; });
+    let valid = true, first = null;
+    Object.entries(rules).forEach(([name, fns]) => {
+      const input = form.elements[name], err = document.getElementById(name + 'Err');
+      let msg = '';
+      for (const fn of fns) { const r = fn(values[name] ?? '', values); if (r !== true) { msg = r; break; } }
+      if (err) err.textContent = msg;
+      input.classList.toggle('invalid', !!msg);
+      input.setAttribute('aria-invalid', String(!!msg));
+      if (msg) { valid = false; first = first || input; }
+    });
+    if (first) first.focus();
+    return { valid, values };
+  }
+};
+
+function sha256hex(bytes){
+  const rr=(v,a)=>(v>>>a)|(v<<(32-a)),K=[],H=[];
+  for(let c=2,n=0;n<64;c++){let p=1;for(let d=2;d*d<=c;d++)if(c%d==0){p=0;break}
+    if(p){if(n<8)H[n]=(Math.pow(c,.5)*4294967296)|0;K[n++]=(Math.pow(c,1/3)*4294967296)|0}}
+  const l=bytes.length,nb=(l+9+63)>>6,w=new Uint32Array(nb*16),W=new Array(64);
+  for(let i=0;i<l;i++)w[i>>2]|=bytes[i]<<(24-(i&3)*8);
+  w[l>>2]|=0x80<<(24-(l&3)*8);w[nb*16-1]=l*8;
+  let h=H.slice();
+  for(let k=0;k<nb;k++){
+    for(let i=0;i<64;i++){
+      if(i<16)W[i]=w[k*16+i];
+      else{const a=W[i-15],c=W[i-2];W[i]=(W[i-16]+(rr(a,7)^rr(a,18)^(a>>>3))+W[i-7]+(rr(c,17)^rr(c,19)^(c>>>10)))|0}
+    }
+    let[a,b,c,d,e,f,g,q]=h;
+    for(let i=0;i<64;i++){
+      const t1=(q+(rr(e,6)^rr(e,11)^rr(e,25))+((e&f)^(~e&g))+K[i]+W[i])|0;
+      const t2=((rr(a,2)^rr(a,13)^rr(a,22))+((a&b)^(a&c)^(b&c)))|0;
+      q=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+    }
+    h=[h[0]+a|0,h[1]+b|0,h[2]+c|0,h[3]+d|0,h[4]+e|0,h[5]+f|0,h[6]+g|0,h[7]+q|0];
+  }
+  return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+
+/* Authentication & authorization utilities (Stage 2).
+   IMPORTANT – demonstration only:
+   - Accounts live in the browser. Demo accounts are built in code; self-registered patients are kept in a TEMPORARY
+     localStorage list (salted SHA-256 hashes, never plaintext). Stage 3 replaces this with the IndexedDB `users` store.
+   - Client-side checks can be bypassed by anyone who can edit browser data. Real security needs a trusted backend. */
+(function () {
+  const SESSION_KEY = 'session', TEMP_KEY = 'tempUsers';
+  const ROUTES = { admin: 'admin/dashboard', doctor: 'doctor/dashboard', patient: 'patient/dashboard' };
+  const DEMO = [ // Publicly disclosed DEMONSTRATION credentials – never use real passwords in this project.
+    { id: 'U-ADMIN-1', fullName: 'Administrator', email: 'admin@medicare.demo', role: 'admin', pw: 'Admin@123' },
+    { id: 'U-DOC-1', fullName: 'Dr. Aarav Mehta', email: 'doctor@medicare.demo', role: 'doctor', pw: 'Doctor@123' },
+    { id: 'U-PAT-1', fullName: 'Priya Singh', email: 'patient@medicare.demo', role: 'patient', pw: 'Patient@123' }
+  ];
+  const toHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  const randHex = n => toHex(crypto.getRandomValues(new Uint8Array(n)));
+  const norm = e => String(e).trim().toLowerCase();
+
+  async function hash(pw, salt) {
+    const bytes = new TextEncoder().encode(salt + ':' + pw); return (window.crypto && crypto.subtle) ? toHex(await crypto.subtle.digest('SHA-256', bytes)) : sha256hex(bytes);
+  }
+  function safeEqual(a, b) {
+    if (a.length !== b.length) return false;
+    let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return d === 0;
+  }
+  let demoCache;
+  const demoUsers = () => demoCache || (demoCache = Promise.all(DEMO.map(async u => {
+    const salt = 'demo-' + u.id;
+    return { id: u.id, fullName: u.fullName, email: u.email, role: u.role, status: 'active', salt, hash: await hash(u.pw, salt) };
+  })));
+  const tempUsers = () => MediStore.get(TEMP_KEY, []);
+  const allUsers = async () => [...await demoUsers(), ...tempUsers()];
+
+  function saveSession(user, remember) {
+    const now = Date.now();
+    const s = { userId: user.id, fullName: user.fullName, email: user.email, role: user.role, issuedAt: now, expiresAt: now + (remember ? 7 * 864e5 : 8 * 36e5) };
+    clearSession();
+    if (remember) MediStore.set(SESSION_KEY, s); else sessionStorage.setItem('medicare:' + SESSION_KEY, JSON.stringify(s));
+    return s;
+  }
+  function clearSession() { sessionStorage.removeItem('medicare:' + SESSION_KEY); MediStore.remove(SESSION_KEY); }
+
+  const MediAuth = {
+    ROUTES,
+    dashboardFor: role => ROUTES[role] || 'login',
+
+    getSession() {
+      let s = null;
+      try { s = JSON.parse(sessionStorage.getItem('medicare:' + SESSION_KEY)) || MediStore.get(SESSION_KEY); } catch { s = null; }
+      if (!s || !ROUTES[s.role] || !s.userId || typeof s.expiresAt !== 'number' || s.expiresAt < Date.now()) { if (s) clearSession(); return null; }
+      return s;
+    },
+
+    async login(email, password, remember) {
+      const user = (await allUsers()).find(u => norm(u.email) === norm(email));
+      const h = await hash(password, user ? user.salt : 'no-such-user'); // same work whether or not the account exists
+      if (!user || user.status !== 'active' || !safeEqual(h, user.hash)) return { ok: false, error: 'Invalid email or password.' };
+      const s = saveSession(user, remember); // role comes from the stored record, never from the form
+      return { ok: true, session: s, redirect: ROUTES[user.role] };
+    },
+
+    async register(d) {
+      if ((await allUsers()).some(u => norm(u.email) === norm(d.email))) return { ok: false, field: 'email', error: 'An account with this email already exists.' };
+      const temp = tempUsers(), salt = randHex(16);
+      const seq = 10 + temp.length + 1; // Stage 3 will generate IDs from the real patients store
+      const patientId = `PAT-${new Date().getFullYear()}-${String(seq).padStart(4, '0')}`;
+      temp.push({
+        id: 'U-' + Date.now().toString(36) + randHex(2), fullName: d.fullName.trim(), email: norm(d.email), role: 'patient', status: 'active',
+        phone: d.phone.replace(/[\s-]/g, ''), dateOfBirth: d.dateOfBirth, gender: d.gender || '', address: d.address.trim(),
+        patientId, createdAt: new Date().toISOString(), salt, hash: await hash(d.password, salt)
+      });
+      MediStore.set(TEMP_KEY, temp);
+      return { ok: true, patientId };
+    },
+
+    /* Page guard: call at the top of every protected page. Wrong role -> that user's own dashboard. */
+    requireRole(role) {
+      const s = this.getSession();
+      if (!s) { MediApp.go('login?reason=login'); return false; }
+      if (s.role !== role) { MediApp.go(this.dashboardFor(s.role)); return false; }
+      return true;
+    },
+
+    logout() { clearSession(); MediApp.go('login?loggedout=1'); }
+  };
+  window.MediAuth = MediAuth;
+})();
+
+/* Role-based application shell: sidebar, topbar, breadcrumb, footer. Also enforces the role guard (Stage 2). */
+(function () {
+  const { el } = MediUtils;
+  const NAV = {
+    admin: [['Dashboard','bi-speedometer2','dashboard'],['Doctors','bi-person-badge','doctors'],['Patients','bi-people','patients'],['Appointments','bi-calendar-check','appointments'],['Departments','bi-building','departments'],['Bed Management','bi-hospital','beds'],['Billing','bi-receipt','billing'],['Reports','bi-graph-up','reports'],['Settings','bi-gear','settings']],
+    doctor: [['Dashboard','bi-speedometer2','dashboard'],['My Appointments','bi-calendar-check','appointments'],['My Patients','bi-people','patients'],['Schedule','bi-clock-history','schedule'],['Prescriptions','bi-capsule','prescriptions'],['My Profile','bi-person-circle','profile']],
+    patient: [['Dashboard','bi-speedometer2','dashboard'],['Book Appointment','bi-calendar-plus','book-appointment'],['My Appointments','bi-calendar-check','appointments'],['Medical Records','bi-folder2-open','medical-records'],['Prescriptions','bi-capsule','prescriptions'],['My Bills','bi-receipt','bills'],['My Profile','bi-person-circle','profile']]
+  };
+  const ROLE = { admin: 'Administrator', doctor: 'Doctor', patient: 'Patient' };
+  const ic = c => { const i = el('i', 'bi ' + c); i.setAttribute('aria-hidden', 'true'); return i; };
+  const link = (href, label, icon, cls) => { const a = el('a', cls || ''); a.href = href; a.append(ic(icon), el('span', '', label)); return a; };
+  const initials = n => n.replace(/^Dr\.\s*/, '').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+
+  function build(role, page, content, host, signal) {
+    const b = document.body, root = '';
+    if (!MediAuth.requireRole(role)) return;
+    const s = MediAuth.getSession(), items = NAV[role], cur = items.find(i => i[2] === page) || items[0];
+
+    /* Sidebar */
+    const side = el('aside', 'sidebar'); side.id = 'sidebar'; side.setAttribute('aria-label', 'Primary');
+    const logo = el('a', 'logo'); logo.href = '#/';
+    const mark = el('span', 'logo-mark'); mark.appendChild(ic('bi-plus-lg'));
+    const word = el('span', '', 'Medi'); word.appendChild(el('span', '', 'Care')); logo.append(mark, word);
+    const nav = el('nav', 'side-nav'); nav.setAttribute('aria-label', 'Role navigation');
+    items.forEach(([label, icon, file]) => {
+      const a = link('#/' + role + '/' + file, label, icon); a.dataset.label = label.toLowerCase();
+      if (file === cur[2]) a.setAttribute('aria-current', 'page'); nav.appendChild(a);
+    });
+    nav.appendChild(el('div', 'sep'));
+    const out = el('button'); out.type = 'button'; out.append(ic('bi-box-arrow-right'), el('span', '', 'Logout'));
+    out.addEventListener('click', () => MediAuth.logout()); nav.appendChild(out);
+    side.append(logo, nav);
+    const scrim = el('div', 'scrim');
+
+    /* Topbar */
+    const top = el('header', 'topbar');
+    const tog = el('button', 'btn btn-icon'); tog.type = 'button'; tog.setAttribute('aria-label', 'Toggle sidebar'); tog.setAttribute('aria-controls', 'sidebar'); tog.appendChild(ic('bi-list'));
+    const sw = el('div', 'top-search'); sw.appendChild(ic('bi-search'));
+    const si = el('input', 'input'); si.type = 'search'; si.placeholder = 'Search pages…'; si.setAttribute('aria-label', 'Search pages');
+    sw.appendChild(si);
+    const th = el('button', 'btn btn-icon'); th.type = 'button';
+    const syncTh = () => { const d = document.documentElement.dataset.theme === 'dark'; th.replaceChildren(ic(d ? 'bi-sun' : 'bi-moon-stars')); th.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); };
+    th.addEventListener('click', () => { MediTheme.toggle(); syncTh(); }); syncTh();
+    const prof = el('div', 'profile');
+    const pb = el('button', 'profile-btn'); pb.type = 'button'; pb.setAttribute('aria-haspopup', 'true'); pb.setAttribute('aria-expanded', 'false');
+    const av = el('span', 'avatar', initials(s.fullName)); av.setAttribute('aria-hidden', 'true');
+    const pi = el('span', 'profile-info'); pi.append(el('strong', '', s.fullName), el('small', '', ROLE[role]));
+    pb.append(av, pi, ic('bi-chevron-down'));
+    const menu = el('div', 'menu'); menu.hidden = true;
+    menu.append(link('#/' + role + '/' + (role === 'admin' ? 'settings' : 'profile'), role === 'admin' ? 'Settings' : 'My Profile', 'bi-person-circle'));
+    const lo = el('button'); lo.type = 'button'; lo.append(ic('bi-box-arrow-right'), el('span', '', 'Logout')); lo.addEventListener('click', () => MediAuth.logout());
+    menu.appendChild(lo); prof.append(pb, menu);
+    top.append(tog, sw, el('div', 'spacer'), th, prof);
+
+    /* Page head + content */
+    const head = el('div', 'page-head'); head.appendChild(el('h1', '', cur[0]));
+    const crumbs = el('nav', 'crumbs'); crumbs.setAttribute('aria-label', 'Breadcrumb');
+    const home = el('a', '', 'Home'); home.href = '#/';
+    crumbs.append(home, ' / ', ROLE[role] + ' / ' + cur[0]); head.appendChild(crumbs);
+    const main = el('main', 'content'); main.id = 'main';
+    main.appendChild(head);
+    if (page === 'dashboard') {
+      const h = new Date().getHours(), g = h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening';
+      const w = el('section', 'welcome');
+      const t = { admin: [`Good ${g}, Administrator`, "Here's an overview of your hospital today."], doctor: [`Welcome, ${s.fullName}`, "Here's your clinical schedule and appointment overview."], patient: [`Welcome, ${s.fullName}`, 'Manage your healthcare appointments and records in one place.'] }[role];
+      w.append(el('h2', '', t[0]), el('p', '', t[1]), el('p', 'date', new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })));
+      main.appendChild(w);
+    }
+    if (content) { content.className = 'card'; main.appendChild(content); }
+    const foot = el('footer', 'app-footer', '© ' + new Date().getFullYear() + ' MediCare · Academic demonstration project – fictional data only, not for real patient records.');
+    const body = el('div', 'app-body'); body.append(top, main, foot);
+
+    const app = el('div', 'app'); app.append(side, scrim, body);
+    host.replaceChildren(app);
+    if (MediStore.get('sidebarCollapsed', false)) b.classList.add('sidebar-collapsed');
+
+    /* Behaviour */
+    const mobile = () => matchMedia('(max-width:992px)').matches;
+    const closeSide = () => { side.classList.remove('open'); scrim.classList.remove('show'); };
+    tog.addEventListener('click', () => {
+      if (mobile()) { const o = side.classList.toggle('open'); scrim.classList.toggle('show', o); }
+      else { const c = b.classList.toggle('sidebar-collapsed'); MediStore.set('sidebarCollapsed', c); }
+    });
+    scrim.addEventListener('click', closeSide);
+    nav.addEventListener('click', e => { if (e.target.closest('a') && mobile()) closeSide(); });
+    const closeMenu = () => { menu.hidden = true; pb.setAttribute('aria-expanded', 'false'); };
+    pb.addEventListener('click', e => { e.stopPropagation(); menu.hidden = !menu.hidden; pb.setAttribute('aria-expanded', String(!menu.hidden)); });
+    document.addEventListener('click', e => { if (!prof.contains(e.target)) closeMenu(); }, { signal });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenu(); closeSide(); } }, { signal });
+    const anchors = [...nav.querySelectorAll('a')];
+    si.addEventListener('input', () => { const q = si.value.trim().toLowerCase(); anchors.forEach(a => { a.hidden = q && !a.dataset.label.includes(q); }); });
+    si.addEventListener('keydown', e => { if (e.key === 'Enter') { const m = anchors.find(a => !a.hidden); if (m) location.href = m.getAttribute('href'); } });
+
+  }
+  window.MediLayout = { build };
+})();
+
+/* Controllers for login.html, register.html and forgot-password.html (selected by <body data-page>). */
+(function () {
+  const { el, escapeHtml } = MediUtils, V = MediValidate;
+  const $ = id => document.getElementById(id);
+
+  function banner(box, type, text) {
+    box.replaceChildren();
+    const i = el('i', 'bi ' + (type === 'danger' ? 'bi-exclamation-circle' : type === 'success' ? 'bi-check-circle' : 'bi-info-circle')); i.setAttribute('aria-hidden', 'true');
+    box.className = 'alert alert-' + type; box.append(i, el('span', '', text)); box.hidden = false;
+  }
+  function setBusy(btn, busy, label) { btn.disabled = busy; btn.textContent = busy ? 'Please wait…' : label; }
+
+  function initPasswordToggles() {
+    document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
+      const input = $(btn.dataset.togglePw), icon = btn.querySelector('i');
+      btn.addEventListener('click', () => {
+        const show = input.type === 'password'; input.type = show ? 'text' : 'password';
+        icon.className = 'bi ' + (show ? 'bi-eye-slash' : 'bi-eye');
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); btn.setAttribute('aria-pressed', String(show));
+      });
+    });
+  }
+
+  function loginPage(qp) {
+    const s = MediAuth.getSession(); if (s) { MediApp.go(MediAuth.dashboardFor(s.role)); return; }
+    const f = $('loginForm'), box = $('formAlert'), btn = $('submitBtn'), q = qp;
+    if (q.get('registered')) {
+      const pid = /^PAT-\d{4}-\d{4}$/.test(q.get('pid') || '') ? ` Your Patient ID is ${q.get('pid')}.` : '';
+      banner(box, 'success', 'Registration successful!' + pid + ' Please sign in.');
+    } else if (q.get('loggedout')) banner(box, 'info', 'You have been signed out.');
+    else if (q.get('reason') === 'login') banner(box, 'info', 'Please sign in to continue.');
+    document.querySelectorAll('[data-demo-email]').forEach(b => b.addEventListener('click', () => {
+      f.elements.email.value = b.dataset.demoEmail; f.elements.password.value = b.dataset.demoPw; f.elements.password.focus();
+    }));
+    let busy = false;
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); if (busy) return;
+      const { valid, values } = V.run(f, { email: [V.required, V.email], password: [V.required] });
+      if (!valid) return;
+      busy = true; setBusy(btn, true, 'Login');
+      try {
+        const r = await MediAuth.login(values.email, values.password, f.elements.remember.checked);
+        if (r.ok) { MediApp.go(MediAuth.dashboardFor(r.session.role)); return; }
+        banner(box, 'danger', r.error); f.elements.password.value = '';
+      } catch (err) {
+        banner(box, 'danger', err.message === 'SECURE_CONTEXT' ? 'Secure hashing needs https or localhost. Open the project with Live Server (http://127.0.0.1).' : 'Something went wrong. Please try again.');
+      }
+      busy = false; setBusy(btn, false, 'Login');
+    });
+  }
+
+  function registerPage() {
+    const f = $('registerForm'), box = $('formAlert'), btn = $('submitBtn');
+    f.elements.dateOfBirth.max = new Date().toISOString().split('T')[0];
+    let busy = false;
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); if (busy) return;
+      const { valid, values } = V.run(f, {
+        fullName: [V.required, V.name], email: [V.required, V.email], phone: [V.required, V.phone], dateOfBirth: [V.required, V.dob],
+        address: [V.required, V.minLen(8)], password: [V.required, V.password], confirmPassword: [V.required, V.matches('password')]
+      });
+      if (!valid) return;
+      busy = true; setBusy(btn, true, 'Create Account');
+      try {
+        const r = await MediAuth.register(values);
+        if (r.ok) { MediApp.go('login?registered=1&pid=' + encodeURIComponent(r.patientId)); return; }
+        if (r.field) { $(r.field + 'Err').textContent = r.error; f.elements[r.field].classList.add('invalid'); f.elements[r.field].focus(); }
+        banner(box, 'danger', r.error);
+      } catch (err) {
+        banner(box, 'danger', err.message === 'SECURE_CONTEXT' ? 'Secure hashing needs https or localhost. Open the project with Live Server.' : 'Registration failed. Please try again.');
+      }
+      busy = false; setBusy(btn, false, 'Create Account');
+    });
+  }
+
+  function forgotPage() {
+    const f = $('forgotForm'), box = $('formAlert');
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!V.run(f, { email: [V.required, V.email] }).valid) return;
+      banner(box, 'info', 'Demonstration only: no email was sent and no password was changed. If this account exists, a real system would email a secure reset link (this response is deliberately the same either way).');
+    });
+  }
+
+  window.MediAuthPages = { mount(page, q) { initPasswordToggles(); ({ login: loginPage, register: registerPage, forgot: forgotPage })[page](q); } };
+})();
+
+/* Homepage behaviour (Stage 1). Data here is fictional and only for the public landing page. */
+(function () {
+  const { el, formatINR, isEmail } = MediUtils;
+  const DEPTS = [
+    ['Cardiology','bi-heart-pulse','Heart and vascular care with modern diagnostics.'],
+    ['Neurology','bi-activity','Care for brain, spine and nervous system conditions.'],
+    ['Orthopedics','bi-person-walking','Bone, joint and muscle treatment and rehabilitation.'],
+    ['Dermatology','bi-droplet-half','Skin, hair and nail care for all ages.'],
+    ['Pediatrics','bi-emoji-smile','Friendly healthcare for infants, children and teens.'],
+    ['General Medicine','bi-clipboard2-pulse','First point of contact for everyday health concerns.'],
+    ['Gynecology','bi-gender-female','Women\'s health, maternity and wellness services.'],
+    ['Ophthalmology','bi-eye','Eye examinations, vision care and treatment.'],
+    ['Dentistry','bi-emoji-laughing','Dental check-ups, cleaning and oral health care.']
+  ];
+  const DOCTORS = [
+    ['Dr. Aarav Mehta','MD, DM (Cardiology)','Interventional Cardiologist','Cardiology','Mon – Fri, 9 AM – 2 PM',900],
+    ['Dr. Isha Verma','MD, DM (Neurology)','Neurologist','Neurology','Tue – Sat, 10 AM – 4 PM',1000],
+    ['Dr. Rohan Kapoor','MS (Orthopedics)','Orthopedic Surgeon','Orthopedics','Mon – Thu, 11 AM – 5 PM',800],
+    ['Dr. Neha Sharma','MD (Pediatrics)','Pediatrician','Pediatrics','Mon – Sat, 9 AM – 1 PM',600],
+    ['Dr. Kabir Nair','MBBS, MD (Medicine)','General Physician','General Medicine','Daily, 8 AM – 6 PM',500]
+  ];
+  const initials = n => n.replace('Dr. ', '').split(' ').map(w => w[0]).join('');
+  let activeDept = null;
+
+  function icon(cls) { const i = el('i', 'bi ' + cls); i.setAttribute('aria-hidden', 'true'); return i; }
+
+  function renderDepts() {
+    const wrap = document.getElementById('deptGrid');
+    DEPTS.forEach(([name, ic, desc]) => {
+      const c = el('article', 'card hoverable dept-card');
+      const ib = el('div', 'icon-box'); ib.appendChild(icon(ic));
+      const a = el('a', 'link', 'View Doctors '); a.href = '#doctors'; a.appendChild(icon('bi-arrow-right'));
+      a.addEventListener('click', () => { activeDept = name; renderDoctors(); });
+      c.append(ib, el('h3', '', name), el('p', '', desc), a);
+      wrap.appendChild(c);
+    });
+  }
+
+  function renderDoctors() {
+    const wrap = document.getElementById('doctorGrid'), bar = document.getElementById('filterBar');
+    wrap.replaceChildren(); bar.replaceChildren();
+    const list = DOCTORS.filter(d => !activeDept || d[3] === activeDept);
+    if (activeDept) {
+      bar.append(el('span', 'badge', 'Department: ' + activeDept));
+      const b = el('button', 'btn btn-outline btn-sm', 'Show all doctors'); b.type = 'button';
+      b.addEventListener('click', () => { activeDept = null; renderDoctors(); });
+      bar.appendChild(b);
+    }
+    if (!list.length) {
+      const e = el('div', 'card'); e.style.gridColumn = '1/-1'; e.style.textAlign = 'center';
+      e.append(el('h3', '', 'No doctors listed yet'), el('p', '', 'Doctors for ' + activeDept + ' will appear here once added by the administrator.'));
+      wrap.appendChild(e); return;
+    }
+    list.forEach(([name, qual, spec, dept, avail, fee]) => {
+      const c = el('article', 'card hoverable doc-card');
+      const av = el('div', 'avatar', initials(name)); av.setAttribute('role', 'img'); av.setAttribute('aria-label', 'Avatar for ' + name);
+      const dl = el('dl');
+      [['Qualification', qual], ['Specialization', spec], ['Department', dept], ['Availability', avail], ['Fee', formatINR(fee)]].forEach(([k, v]) => {
+        const r = el('div'); r.append(el('dt', '', k), el('dd', '', v)); dl.appendChild(r);
+      });
+      const btn = el('a', 'btn btn-primary btn-block btn-sm', 'Book Appointment'); btn.href = '#/login';
+      c.append(av, el('h3', '', name), dl, btn);
+      wrap.appendChild(c);
+    });
+  }
+
+  function initNav() {
+    const toggle = document.getElementById('navToggle'), links = document.getElementById('navLinks');
+    toggle.addEventListener('click', () => {
+      const open = links.classList.toggle('open'); toggle.setAttribute('aria-expanded', String(open));
+    });
+    links.addEventListener('click', e => { if (e.target.closest('a')) { links.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); } });
+    const anchors = [...links.querySelectorAll('a')];
+    const obs = new IntersectionObserver(es => es.forEach(en => {
+      if (en.isIntersecting) anchors.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+    }), { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+  }
+
+  function initTheme() {
+    const b = document.getElementById('themeToggle'), ic = b.querySelector('i');
+    const sync = () => {
+      const d = document.documentElement.dataset.theme === 'dark';
+      ic.className = 'bi ' + (d ? 'bi-sun' : 'bi-moon-stars');
+      b.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    b.addEventListener('click', () => { MediTheme.toggle(); sync(); }); sync();
+  }
+
+  function initContact() {
+    const f = document.getElementById('contactForm'), ok = document.getElementById('contactOk');
+    let busy = false;
+    const rules = {
+      name: v => v.trim().length >= 2 || 'Please enter your name.',
+      email: v => isEmail(v.trim()) || 'Enter a valid email address.',
+      message: v => v.trim().length >= 10 || 'Message must be at least 10 characters.'
+    };
+    f.addEventListener('submit', e => {
+      e.preventDefault(); if (busy) return;
+      let valid = true;
+      Object.entries(rules).forEach(([k, rule]) => {
+        const inp = f.elements[k], res = rule(inp.value), err = document.getElementById(k + 'Err');
+        err.textContent = res === true ? '' : res;
+        inp.classList.toggle('invalid', res !== true); inp.setAttribute('aria-invalid', String(res !== true));
+        if (res !== true) valid = false;
+      });
+      if (!valid) { ok.hidden = true; return; }
+      busy = true; f.reset(); ok.hidden = false; setTimeout(() => { busy = false; }, 800);
+    });
+  }
+
+  window.MediHome = { mount() { activeDept = null; renderDepts(); renderDoctors(); initNav(); initTheme(); initContact(); document.getElementById('year').textContent = new Date().getFullYear(); } };
+})();
+
+(function(){
+  const host=document.getElementById('root'),T=JSON.parse(document.getElementById('tpl').textContent);
+  let ctrl=null,cur=null;
+  const AUTH={'login':'Login','register':'Register','forgot-password':'Forgot Password'};
+  function go(p){const t='#/'+p;if(location.hash===t)render();else location.replace(t);}
+  function render(){
+    const h=location.hash;let path='',q=new URLSearchParams(),anchor=null;
+    if(h.startsWith('#/')){const a=h.slice(2).split('?');path=a[0].replace(/\/+$/,'');q=new URLSearchParams(a[1]||'');}
+    else if(h.length>1)anchor=h.slice(1);
+    if(anchor&&cur==='')return; // plain in-page link on the home page
+    if(ctrl)ctrl.abort();ctrl=new AbortController();
+    document.body.classList.remove('sidebar-collapsed');
+    const parts=path.split('/');
+    if(path===''){cur='';host.innerHTML=T.home;document.title='MediCare – Your Health, Our Priority';MediHome.mount();
+      if(anchor){const e=document.getElementById(anchor);if(e)e.scrollIntoView();}else scrollTo(0,0);return;}
+    scrollTo(0,0);
+    if(AUTH[path]){cur=path;host.innerHTML=T[path];document.title='MediCare – '+AUTH[path];MediAuthPages.mount({'login':'login','register':'register','forgot-password':'forgot'}[path],q);return;}
+    if(parts.length===2&&T.pages[path]){
+      if(!MediAuth.requireRole(parts[0]))return;
+      cur=path;const c=document.createElement('div');c.id='pageContent';c.innerHTML=T.pages[path];
+      document.title='MediCare – '+parts[0]+' '+parts[1];
+      MediLayout.build(parts[0],parts[1],c,host,ctrl.signal);return;}
+    go('');
+  }
+  window.MediApp={go};
+  addEventListener('hashchange',render);
+  render();
+})();
+
+</script></body></html>
